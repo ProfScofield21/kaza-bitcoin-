@@ -2697,7 +2697,7 @@ var VT_ERE = { precurseurs:'Précurseurs', cypherpunks:'Cypherpunks', bitcoin:'B
 function VtCoverflow(opts){
   this.track=opts.track; this.stage=opts.stage; this.caption=opts.caption; this.dots=opts.dots;
   this.prevBtn=opts.prev; this.nextBtn=opts.next; this.onCta=opts.onCta||function(){};
-  this.items=[]; this.active=0; this.els=[]; this.dotEls=[]; this.loop=false; this._acc=0;
+  this.items=[]; this.active=0; this.els=[]; this.dotEls=[]; this.loop=false; this._acc=0; this._dragged=false;
   var self=this;
   this.prevBtn.addEventListener('click',function(){ self.go(self.active-1); });
   this.nextBtn.addEventListener('click',function(){ self.go(self.active+1); });
@@ -2710,9 +2710,10 @@ function VtCoverflow(opts){
     if(Math.abs(self._acc)>=STEP){ var steps=(self._acc>0?1:-1)*Math.min(3,Math.floor(Math.abs(self._acc)/STEP)); self._acc-=steps*STEP; self.go(self.active+steps); }
   },{passive:false});
   var down=false,sx=0;
-  this.stage.addEventListener('pointerdown',function(e){ down=true; sx=e.clientX; try{ self.stage.setPointerCapture(e.pointerId); }catch(_){} });
-  this.stage.addEventListener('pointermove',function(e){ if(!down)return; var dx=e.clientX-sx; if(Math.abs(dx)>55){ self.go(self.active+(dx<0?1:-1)); sx=e.clientX; } });
+  this.stage.addEventListener('pointerdown',function(e){ down=true; sx=e.clientX; self._dragged=false; });
+  this.stage.addEventListener('pointermove',function(e){ if(!down)return; var dx=e.clientX-sx; if(Math.abs(dx)>55){ self.go(self.active+(dx<0?1:-1)); sx=e.clientX; self._dragged=true; } });
   this.stage.addEventListener('pointerup',function(){ down=false; });
+  this.stage.addEventListener('pointerleave',function(){ down=false; });
   this.stage.addEventListener('pointercancel',function(){ down=false; });
 }
 VtCoverflow.prototype.set=function(items){ this.items=items||[]; this.active=0; this.loop=this.items.length>13; this.build(); this.layout(); };
@@ -2724,7 +2725,7 @@ VtCoverflow.prototype.build=function(){
               : (it.type==='texte' ? '<span class="vt-badge">'+it.annee+'</span>' : '');
     el.innerHTML='<div class="vt-book"><div class="vt-spine"></div><div class="vt-pages"></div>'+
       '<div class="vt-cover"><img loading="lazy" src="images/'+esc(it.img)+'" alt="" onerror="this.parentNode.style.background=\'#cdbd9a\';this.style.display=\'none\'"></div>'+badge+'</div>';
-    el.addEventListener('click',function(){ if(i===self.active) self.onCta(self.items[i]); else self.go(i); });
+    el.addEventListener('click',function(){ if(self._dragged){ self._dragged=false; return; } if(i===self.active) self.onCta(self.items[i]); else self.go(i); });
     self.track.appendChild(el); self.els.push(el);
     var d=document.createElement('button'); d.className='vt-dot'; d.setAttribute('aria-label','Élément '+(i+1));
     d.addEventListener('click',function(){ self.go(i); }); self.dots.appendChild(d); self.dotEls.push(d);
