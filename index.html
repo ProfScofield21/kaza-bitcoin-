@@ -2391,13 +2391,13 @@ function renderTextesSection() {
     '<div class="textes-grid" id="textes-grid">' + textes.map(texteCardHTML).join('') + '</div>';
 
   // Frise : mêmes textes, triés par année (1988 → …)
-  var items = textes.map(function(t){ return { type:'texte', titre:t.titre, titre_orig:t.titre_orig||'', auteur:t.auteur, img:t.img, annee:t.annee, typ:t.type, ere:t.ere }; });
+  var items = textes.map(function(t){ return { type:'texte', id:t.id, titre:t.titre, titre_orig:t.titre_orig||'', auteur:t.auteur, img:t.img, annee:t.annee, typ:t.type, ere:t.ere }; });
   items.sort(function(a,b){ return (a.annee||0)-(b.annee||0); });
   oriCF = new VtCoverflow({
     track:document.getElementById('vt-ori-track'), stage:document.getElementById('vt-ori-stage'),
     caption:document.getElementById('vt-ori-caption'), dots:document.getElementById('vt-ori-dots'),
     prev:document.getElementById('vt-ori-prev'), next:document.getElementById('vt-ori-next'),
-    onCta:function(){ setOriView('grille'); }
+    onCta:function(it){ openTexteModal(it.id); }
   });
   oriCF.set(items);
   applyOriView();
