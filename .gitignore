@@ -30,3 +30,13 @@ scripts/bot.env
 
 # Dossier de tri local (non déployé)
 À trier/
+
+# Enregistrements d'écran / vidéos (lourds — ne pas committer/déployer)
+*.mov
+*.mp4
+
+# Notes de travail locales
+*.rtf
+
+# Démo de travail de la vitrine (aperçu autonome, non destiné à la prod)
+demo-vitrine.html
